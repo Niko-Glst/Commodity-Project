@@ -1,4 +1,4 @@
-"""Command line: python -m gold_desk {forecast,report,backfill,score} (run from the desk/ folder).
+"""Command line: python -m gold_desk {forecast,report,backfill,score,journal-add,journal-score} (run from desk/).
 
 The weekly loop is two steps with a human or agent in between:
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from .rolls import load_rolls
-from . import data, store
+from . import data, journal, store
 from .backtest import coverage, score
 from .model import N_PATHS, Forecast, make_forecast
 from .summary import build
@@ -129,6 +129,29 @@ def cmd_score(args) -> None:
         print(coverage(scores, scores["origin"].max()).to_string(index=False))
 
 
+def cmd_journal_add(args) -> None:
+    """Your own forecast for the week after `origin`. Every number is yours; nothing is filled in for you."""
+    prices = data.load(refresh=False)
+    e = journal.add(args.origin, args.p_up, args.low, args.high, args.why or "")
+    due = journal.deadline(e["origin"], data.gold(prices).index)
+    late = pd.Timestamp(e["created_at"]) >= due
+    print(f"logged {e['origin']}: P(up) {e['p_up']:.0%}, 90% range {e['low']:,.1f} to {e['high']:,.1f} at {e['created_at']}"
+          + ("  LATE: after the 13:30 New York settlement of the next trading day; shown but not scored" if late else ""))
+    print("commit desk/journal/entries.jsonl now, so git shows when it was logged")
+
+
+def cmd_journal_score(args) -> None:
+    prices = data.load(refresh=not args.cached)
+    gold = data.gold(prices)
+    ev = journal.evaluate(journal.read(), store.read_records(), gold, load_rolls())
+    if ev.empty:
+        print("no journal week with a known outcome yet")
+        return
+    cols = ["p_up", "base", "up", "low", "high", "q5", "q95", "close", "user_inside", "desk_inside", "is_user", "is_desk", "in_time"]
+    print(ev[cols].round(3).to_string())
+    print(json.dumps(journal.summary(ev), indent=1))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="gold_desk")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -158,6 +181,16 @@ def main() -> None:
     p.set_defaults(func=cmd_iv_check)
     p = sub.add_parser("score", help="print the coverage table")
     p.set_defaults(func=cmd_score)
+    p = sub.add_parser("journal-add", help="log YOUR forecast for the week after a Friday close")
+    p.add_argument("--origin", required=True, help="the Friday (YYYY-MM-DD)")
+    p.add_argument("--p-up", type=float, required=True, help="your probability that gold is higher one week later")
+    p.add_argument("--low", type=float, required=True, help="your 90%% range, lower end (contract traded on the Friday)")
+    p.add_argument("--high", type=float, required=True, help="your 90%% range, upper end")
+    p.add_argument("--why", help="one line of reasoning")
+    p.set_defaults(func=cmd_journal_add)
+    p = sub.add_parser("journal-score", help="score your journal against the desk model and the base rate")
+    p.add_argument("--cached", action="store_true")
+    p.set_defaults(func=cmd_journal_score)
     args = parser.parse_args()
     args.func(args)
 

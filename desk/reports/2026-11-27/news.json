@@ -1,0 +1,77 @@
+{
+ "title": "Desk note: weekly update to Fri 27 Nov 2026 (reconstructed)",
+ "bottom_line": "<b>Reconstructed note, made on 14 Dec 2026.</b> No forecast was logged that weekend (the cloud job could not reach Yahoo), so the forecast below is rebuilt from closes up to 27 Nov only, with the same model and seed. It is not live and is not in the track record. Gold rose <b>3.5%</b> in Thanksgiving week to <b>3,639.6</b> (December contract), after the year's low of 3,515 on 20 Nov. The 20 Nov forecast held: Friday's close sits at the <b>85th percentile</b> of its range for that day. The week swung: +3.9% on Monday, -2.5% on Tuesday, a post-PCE low of $3,430 on Wednesday before a 3,535.8 settlement, then +2.9% in Friday's half-day session. Model volatility rose to <b>30.5%</b> from 28.1%. Rebuilt 90% range for Fri 4 Dec: <b>3,400 to 3,905</b>.",
+ "day_notes": {
+  "2026-11-23": "Biggest gain of the week; the desk's drivers explain little of it. Flash services PMI 54.7 vs 56.1",
+  "2026-11-24": "Gives back two-thirds of Monday's gain",
+  "2026-11-25": "October core PCE 3.3% y/y, highest since 2023; Q3 GDP revised to 4.3%. Low $3,430 after PCE, settles 3,535.8",
+  "2026-11-27": "Half day after Thanksgiving: less liquidation pressure, tech-led stock rally, Chinese physical demand (Kitco)"
+ },
+ "reads": {
+  "GC=F": "+3.5%, back from the year's low",
+  "SI=F": "+5.2%",
+  "CL=F": "-1.1%",
+  "^TNX": "Little changed at 4.94%",
+  "DX-Y.NYB": "+0.2% to 104.0",
+  "^GSPC": "+5.6%: equities rebound",
+  "^VIX": "Down to 23.8 from 35.9"
+ },
+ "bullets": [
+  {
+   "title": "The hawkish Fed was confirmed",
+   "text": "October core PCE rose 3.3% on the year, the highest since 2023 (BEA via CNBC), and Q3 GDP was revised up to 4.3% from 3.4%. A 25 bp hike on 9 Dec was priced at 94.4% after PCE (CME FedWatch, via CoinCentral). Gold hit $3,430 after the release and settled at 3,535.8."
+  },
+  {
+   "title": "Then a relief rally",
+   "text": "on Friday's half day gold rose 2.9% with silver and stocks. Kitco named less liquidation pressure, a technology-led equity rally and Chinese physical demand (Kitco, 27 Nov). The VIX fell from 35.9 to 23.8 over the week."
+  },
+  {
+   "title": "What the model said and what happened",
+   "text": "the 20 Nov forecast gave a 90% range of 3,322 to 3,723 for 27 Nov (4 trading days). Gold closed at 3,639.6, the 85th percentile (exact, from the rebuilt 20 Nov paths). The worst day, Tuesday (-2.5%), was 1.4 daily sigmas: normal for this volatility. With the large daily swings, volatility rose to 30.5%. The 2 Dec edition's reconstruction used data from 2000 (3,398 to 3,896); this one uses the desk's standard start, 2003, hence 3,400 to 3,905."
+  },
+  {
+   "title": "Hindsight (added 14 Dec)",
+   "text": "the 4 Dec close was 3,783.3 in the February contract, about 3,753 in December terms, inside the rebuilt range of 3,400 to 3,905. On 30 Nov Yahoo's GC=F switched to the February contract (ratio 0.992122)."
+  }
+ ],
+ "levels": [
+  3515.4,
+  3800
+ ],
+ "watch_list": [
+  [
+   "Tue 1 Dec: ISM manufacturing; Wed 2 Dec: ADP",
+   "First labour and activity data after Thanksgiving"
+  ],
+  [
+   "Fri 4 Dec, 08:30 ET: November payrolls",
+   "The last jobs report before the 9 Dec FOMC"
+  ],
+  [
+   "3,515: the 2026 closing low (20 Nov)",
+   "Gold bounced 3.5% from it this week"
+  ]
+ ],
+ "sources": [
+  {
+   "name": "Kitco, 27 Nov",
+   "url": "https://www.kitco.com/news/article/2026-11-27/gold-climbs-above-3650-silver-surges-wall-street-rebounds-sharply-kitco-pm"
+  },
+  {
+   "name": "BEA via CNBC, 25 Nov (core PCE)"
+  },
+  {
+   "name": "BEA (Q3 GDP, second estimate)"
+  },
+  {
+   "name": "CME FedWatch via CoinCentral, 25 Nov"
+  },
+  {
+   "name": "Edition of 25 Nov 2026 (reports/2026-11-25) and 2 Dec 2026 (reports/2026-12-02)"
+  },
+  {
+   "name": "Prices: Yahoo Finance (GC=F = December contract to 27 Nov)",
+   "url": "https://finance.yahoo.com/quote/GC=F"
+  }
+ ]
+}

@@ -10,11 +10,12 @@ The model sizes moves; it never calls direction (test H7, `h7/README.md`). Price
 | 6 Nov | not logged | | | | | | covered by the 13 Nov note |
 | 13 Nov | 3,886.3 | 23.5% | 3,687 to 4,102 | 3,515.4 (20 Nov) | 0.5% | **no** | `2026-11-13/`, flash `2026-11-18/`, report `2026-11-20/` |
 | 20 Nov | 3,515.4 | 28.1% | 3,298 to 3,751 | 3,636.9 (30 Nov)* | 82% | yes | `2026-11-20/`, `2026-11-20-weekly/`, holiday note `2026-11-25/` |
-| 27 Nov | not logged | | | | | | the cloud job could not reach Yahoo; covered by the 4 Dec note (drafts `2026-12-02/`, `2026-12-03/`) |
+| 27 Nov | 3,639.6 | 30.5% | 3,400 to 3,905 (rebuilt) | about 3,753 (4 Dec)* | 78% (rebuilt) | yes (rebuilt, not live) | not logged (the cloud job could not reach Yahoo); reconstructed note `2026-11-27/`, made 14 Dec, not live; drafts `2026-12-02/`, `2026-12-03/` |
 | 4 Dec | 3,783.3 | 29.1% | 3,546 to 4,045 | 3,743.7 (11 Dec) | 40% | yes | `2026-12-04/` (archive note, written 14 Dec) |
 | 11 Dec | 3,743.7 | 26.7% | 3,527 to 3,981 | due 18 Dec | | | `2026-12-11/` |
 
-\* In December-contract terms (the front month switched to February on 30 Nov; ratio 0.992122).
+\* In December-contract terms (the front month switched to February on 30 Nov; ratio 0.992122). The 27 Nov row is a
+reconstruction from closes to 27 Nov, made afterwards: it is not counted in the live record below.
 
 Live week-ahead ranges: 3 of 4 held. A calibrated 90% range misses about 1 week in 10; four weeks say nothing yet about
 the model's quality.
