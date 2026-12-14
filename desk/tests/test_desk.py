@@ -379,9 +379,110 @@ def test_nova_deck_embeds_fonts_and_counts_blue_blocks(tmp_path):
     assert d.blue_blocks == 1 and "one point" in d.texts
 
 
-def test_confirmed_roll_file_adjusts_a_pair_that_crosses_26_nov():
-    from gold_desk.rolls import load_rolls, outcome_factor
+def test_roll_file_meets_the_verification_rule_and_adjusts_pairs_that_cross_30_nov():
+    from gold_desk.rolls import load_rolls, outcome_factor, verification_errors
     rolls = load_rolls()
-    assert any(r["date"] == "2026-11-26" and r["verified"] for r in rolls)
-    assert outcome_factor("2026-11-20", "2026-11-30", rolls) == pytest.approx(3535.8 / 3564.6, abs=1e-5)
-    assert outcome_factor("2026-11-20", "2026-11-25", rolls) == 1.0
+    assert [r["date"] for r in rolls] == ["2026-11-30"] and rolls[0]["verified"]
+    assert all(not verification_errors(r) for r in rolls if r["verified"])
+    assert outcome_factor("2026-11-20", "2026-11-30", rolls) == pytest.approx(3639.6 / 3668.5, abs=1e-5)
+    assert outcome_factor("2026-11-20", "2026-11-27", rolls) == 1.0          # 27 Nov was still December
+    # the adjusted outcomes sit within 0.1% of what the December contract itself settled at
+    for day, gc, dec in (("2026-11-30", 3665.8, 3637.7), ("2026-12-01", 3627.7, 3600.4)):
+        assert gc * outcome_factor("2026-11-20", day, rolls) == pytest.approx(dec, rel=1e-3)
+
+
+def test_verification_rule_rejects_the_entry_that_was_confirmed_on_a_provisional_row():
+    from gold_desk.rolls import verification_errors
+    bad = {"date": "2026-11-26", "ratio": 0.991921, "evidence": {
+        "before": {"date": "2026-11-25", "GC=F": 3535.8, "old": 3535.8, "new": 3564.6},
+        "after": {"date": "2026-11-27", "GC=F": 3639.6, "old": 3639.6, "new": 3668.5}, "fetched": "2026-11-27"}}
+    err = " ".join(verification_errors(bad))
+    assert "not the new contract" in err and "first new day" in err and "one full trading day" in err
+    assert verification_errors({"date": "2026-11-26", "ratio": 1.0})
+
+
+def test_splice_removes_the_roll_jump_and_keeps_the_last_contract():
+    from gold_desk.rolls import load_rolls, splice
+    g = pd.Series([3535.8, 3639.6, 3665.8, 3627.7], index=pd.to_datetime(["2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01"]))
+    s = splice(g, load_rolls())
+    assert s.iloc[2] / s.iloc[1] - 1 == pytest.approx(3665.8 / 3668.5 - 1, abs=1e-5)      # no jump
+    assert s.iloc[1] / s.iloc[0] == pytest.approx(g.iloc[1] / g.iloc[0])
+    assert list(s.iloc[2:]) == list(g.iloc[2:]) and g.iloc[0] == 3535.8
+    pd.testing.assert_series_equal(splice(g.iloc[:2], load_rolls()), g.iloc[:2])          # roll not reached yet
+
+
+def test_logged_in_time_uses_the_1330_new_york_settlement_also_in_summer():
+    from gold_desk.backtest import logged_in_time
+    day = pd.Timestamp("2026-11-23")
+    assert logged_in_time({"created_at": "2026-11-23T18:29:00+00:00"}, day)           # 13:29 New York, winter
+    assert not logged_in_time({"created_at": "2026-11-23T18:31:00+00:00"}, day)
+    summer = pd.Timestamp("2026-07-13")
+    assert logged_in_time({"created_at": "2026-07-13T17:29:00+00:00"}, summer)        # 13:29 New York, summer
+    assert not logged_in_time({"created_at": "2026-07-13T17:31:00+00:00"}, summer)
+    assert not logged_in_time({}, day) and not logged_in_time({"created_at": None}, day)
+
+
+def test_coverage_leaves_a_late_pair_out_of_live_only_and_shows_it_next_to_it():
+    from gold_desk.backtest import coverage
+    gold = pd.Series(3600.0, index=pd.bdate_range("2026-11-20", periods=30))
+    grid = {str(h): list(np.linspace(3000, 4000, len(GRID_Q))) for h in HORIZONS}
+    rec = {"origin": "2026-11-20", "spot": 3515.4, "source": "live", "grid": grid, "created_at": "2026-11-23T21:31:42+00:00"}
+    s = score([rec], gold).set_index("h")
+    assert not s.loc[1, "in_time"] and s.loc[5, "in_time"]
+    cov = coverage(score([rec], gold), pd.Timestamp("2026-11-20")).set_index(["window", "h"])
+    assert cov.loc[("Live only", 1), "n"] == 0 and cov.loc[("Live only", 5), "n"] == 1
+    assert cov.loc[("Live, incl. late", 1), "n"] == 1 and cov.loc[("All history", 1), "n"] == 1
+    on_time = {**rec, "created_at": "2026-11-22T17:00:00+00:00"}
+    assert "Live, incl. late" not in set(coverage(score([on_time], gold), pd.Timestamp("2026-11-20"))["window"])
+
+
+def test_upsert_live_refuses_to_replace_a_logged_origin(tmp_path, monkeypatch):
+    from gold_desk import store
+    monkeypatch.setattr(store, "LIVE", tmp_path / "live.jsonl")
+    store.upsert_live({"origin": "2026-11-20", "spot": 1.0})
+    before = store.LIVE.read_bytes()
+    with pytest.raises(ValueError):
+        store.upsert_live({"origin": "2026-11-20", "spot": 2.0})
+    assert store.LIVE.read_bytes() == before
+
+
+def test_summary_compares_the_last_forecast_in_its_own_contract(monkeypatch):
+    """A close of 3665.8 on February after an origin of 3639.6 on December is a small fall, not a +0.7% rise."""
+    from gold_desk.rolls import load_rolls
+    from gold_desk import summary
+    from gold_desk.data import TICKERS
+    from gold_desk.summary import build
+    monkeypatch.setattr(summary, "drift_check", lambda *a, **k: pd.DataFrame({"h": [5]}))     # needs long history
+    monkeypatch.setattr(summary, "drift_qualifies", lambda c: False)
+    base = _gold(n=1500)
+    idx = pd.bdate_range(end="2026-12-04", periods=1500)
+    gold = pd.Series(base.values / base.values[-1] * 3700, index=idx)
+    gold.loc["2026-11-27"], gold.loc["2026-11-30":] = 3639.6, 3665.8
+    prices = pd.DataFrame({t: gold for t in TICKERS})
+    prev, _ = make_forecast(gold.loc[:"2026-11-27"], n_paths=500)
+    fc, _ = make_forecast(gold, n_paths=500)
+    records = [prev.to_record(), fc.to_record()]
+    rolls = load_rolls()
+    out = build(prices, fc, records, score(records, gold, rolls), rolls)
+    assert out["week"]["change"] == pytest.approx(3665.8 / 3668.5 - 1, abs=1e-5)
+    assert out["last_forecast"]["highest_close"] == pytest.approx(3665.8 * 0.992122, abs=0.01)
+    gold_row = [c for c in out["cross_asset"] if c["ticker"] == "GC=F"][0]
+    assert gold_row["change"] == pytest.approx(3665.8 / 3668.5 - 1, abs=1e-5)
+    assert build(prices, fc, records, score(records, gold))["week"]["change"] > 0.007     # without rolls: the jump
+    # the previous price is shown in the contract of this close, so the reader's arithmetic matches the change
+    assert out["week"]["prev_spot_now"] == pytest.approx(3668.5, abs=0.05)
+    assert fc.spot / out["week"]["prev_spot_now"] - 1 == pytest.approx(out["week"]["change"], abs=1e-5)
+    # the peak and the year low are prices that traded
+    assert out["context"]["peak"] == pytest.approx(float(gold.max()), abs=0.01)
+    assert out["context"]["year_low_before"] == pytest.approx(float(gold.loc["2026-01-01":].iloc[:-1].min()), abs=0.01)
+
+
+def test_report_levels_move_to_the_old_contract_and_the_late_one_day_pair_is_listed():
+    from gold_desk.report import _in_contract, _track_rows
+    f = 0.992122
+    assert _in_contract([3600, 3800], f) == pytest.approx([3600 * f, 3800 * f])
+    assert _in_contract([3600], 1.0) == [3600]
+    cov = pd.DataFrame([{"window": w, "h": h} for w in ("All history", "Live only", "Live, incl. late") for h in (1, 5, 10, 21)])
+    shown = {(r.window, r.h) for r in cov[_track_rows(cov)].itertuples()}
+    assert ("Live, incl. late", 1) in shown and ("Live only", 1) in shown
+    assert ("All history", 1) not in shown and ("Live only", 10) not in shown and ("All history", 5) in shown

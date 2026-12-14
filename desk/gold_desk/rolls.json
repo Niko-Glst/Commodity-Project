@@ -1,12 +1,16 @@
 [
  {
-  "date": "2026-11-26",
+  "date": "2026-11-30",
   "from": "GCZ26 (December 2026)",
   "to": "GCG27 (February 2027)",
-  "ratio": 0.991921,
-  "ratio_basis": "GCZ26 / GCG27 settlements on 25 Nov 2026: 3535.8 / 3564.6",
-  "how_found": "Yahoo GC=F daily equals GCZ26 through 25 Nov and matches GCG27 on 26 Nov (Globex, fetched 26 Nov). Confirmed on the 27 Nov settlement (fetched 27 Nov 19:32 ET): GC=F 3668.5 = GCG27 3668.5, GCZ26 3639.6.",
+  "ratio": 0.992122,
+  "ratio_basis": "GCZ26 / GCG27 settlements on 27 Nov 2026, the last day GC=F was the December contract: 3639.6 / 3668.5",
+  "evidence": {
+   "before": {"date": "2026-11-27", "GC=F": 3639.6, "old": 3639.6, "new": 3668.5},
+   "after": {"date": "2026-11-30", "GC=F": 3665.8, "old": 3637.7, "new": 3665.8},
+   "fetched": "2026-12-03"
+  },
   "verified": true,
-  "note": "26 Nov was Thanksgiving (Globex only, no settlement); the first settlement on the February contract is 27 Nov."
+  "note": "Replaces the entry of 27 Nov (date 26 Nov, ratio 0.991921), which read a provisional Yahoo row as the 27 Nov settlement. Settled data show GC=F on the December contract through 27 Nov. Yahoo's 5-minute GC=F switched earlier, on 25 Nov."
  }
 ]

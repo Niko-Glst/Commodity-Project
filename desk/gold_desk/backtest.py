@@ -24,6 +24,18 @@ def origin_position(index: pd.DatetimeIndex, origin: pd.Timestamp) -> int | None
     return int(pos) if pos >= 0 and index[pos] == origin else None
 
 
+def logged_in_time(rec: dict, outcome_date: pd.Timestamp) -> bool:
+    """True when the forecast was logged before the outcome day's COMEX settlement (13:30 New York). A record without
+    a time stamp counts as not in time."""
+    stamp = rec.get("created_at")
+    if not stamp:
+        return False
+    t = pd.Timestamp(stamp)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t
+    settle = pd.Timestamp(outcome_date).normalize().tz_localize("America/New_York") + pd.Timedelta(hours=13, minutes=30)
+    return bool(t < settle)
+
+
 def score(records: list[dict], gold: pd.Series, rolls: list[dict] | None = None) -> pd.DataFrame:
     """rolls=None (default) scores on the continuous series as before; pass rolls.load_rolls() so an outcome after
     a futures roll is expressed in the contract the forecast was made on."""
@@ -52,6 +64,7 @@ def score(records: list[dict], gold: pd.Series, rolls: list[dict] | None = None)
                 "below5": realised < grid[4],
                 "above95": realised > grid[94],
                 "roll_adjusted": bool(crossed(origin, when, rolls)),
+                "in_time": logged_in_time(rec, when),
             })
     df = pd.DataFrame(rows)
     if len(df):
@@ -97,7 +110,8 @@ def diebold_mariano(diff: np.ndarray, lags: int) -> tuple[float, float]:
     return float(t), float(2 * (1 - stats.norm.cdf(abs(t))))
 
 
-def drift_check(records: list[dict], gold: pd.Series, shrink: float = SHADOW_SHRINK) -> pd.DataFrame:
+def drift_check(records: list[dict], gold: pd.Series, shrink: float = SHADOW_SHRINK,
+                rolls: list[dict] | None = None) -> pd.DataFrame:
     """Shadow test: would a drift of `shrink` x the expanding mean have scored better than zero drift?
 
     Drift is a pure shift of the log-return distribution by mu * h, so the stored
@@ -112,7 +126,7 @@ def drift_check(records: list[dict], gold: pd.Series, shrink: float = SHADOW_SHR
             pos = origin_position(gold.index, pd.Timestamp(rec["origin"]))
             if pos is None or pos + h >= len(gold):
                 continue
-            r = float(np.log(gold.iloc[pos + h] / rec["spot"]))
+            r = float(np.log(gold.iloc[pos + h] * outcome_factor(rec["origin"], gold.index[pos + h], rolls) / rec["spot"]))
             q0 = np.log(np.asarray(rec["grid"][str(h)]) / rec["spot"])
             q1 = q0 + shrink * mean_to_date.iloc[pos] * h
             out.append((pd.Timestamp(rec["origin"]), quantile_loss(r, q0), quantile_loss(r, q1),
@@ -145,7 +159,8 @@ WINDOW_CANDIDATES = {"10 years": 2520, "5 years": 1260}   # trading days of retu
 WINDOW_P = 0.05 / len(WINDOW_CANDIDATES)                   # Bonferroni over the candidates
 
 
-def window_check(base: list[dict], rolling: list[dict], gold: pd.Series) -> pd.DataFrame:
+def window_check(base: list[dict], rolling: list[dict], gold: pd.Series,
+                 rolls: list[dict] | None = None) -> pd.DataFrame:
     """Rolling-sample forecasts against the expanding-sample forecasts, on the same origins.
 
     Both sets use the same seed, so the comparison runs on common random numbers.
@@ -161,7 +176,7 @@ def window_check(base: list[dict], rolling: list[dict], gold: pd.Series) -> pd.D
             pos = origin_position(gold.index, pd.Timestamp(rec["origin"]))
             if ref is None or pos is None or pos + h >= len(gold):
                 continue
-            r = float(np.log(gold.iloc[pos + h] / rec["spot"]))
+            r = float(np.log(gold.iloc[pos + h] * outcome_factor(rec["origin"], gold.index[pos + h], rolls) / rec["spot"]))
             q0 = np.log(np.asarray(ref["grid"][str(h)]) / ref["spot"])
             q1 = np.log(np.asarray(rec["grid"][str(h)]) / rec["spot"])
             out.append((pd.Timestamp(rec["origin"]), quantile_loss(r, q0), quantile_loss(r, q1),
@@ -239,7 +254,7 @@ def iv_scale(rec: dict, targets: pd.DataFrame, candidate: str) -> float | None:
     return float(target / garch)
 
 
-def iv_check(records: list[dict], gold: pd.Series, gvz: pd.Series) -> pd.DataFrame:
+def iv_check(records: list[dict], gold: pd.Series, gvz: pd.Series, rolls: list[dict] | None = None) -> pd.DataFrame:
     """Score GVZ-based volatility against the plain GARCH forecasts, on the same stored forecasts.
 
     A scaled forecast's quantiles follow exactly from the stored ones: the log-return quantiles
@@ -257,7 +272,7 @@ def iv_check(records: list[dict], gold: pd.Series, gvz: pd.Series) -> pd.DataFra
                 k = iv_scale(rec, targets, cand)
                 if k is None:
                     continue
-                r = float(np.log(gold.iloc[pos + h] / rec["spot"]))
+                r = float(np.log(gold.iloc[pos + h] * outcome_factor(rec["origin"], gold.index[pos + h], rolls) / rec["spot"]))
                 q0 = np.log(np.asarray(rec["grid"][str(h)]) / rec["spot"])
                 q1 = k * q0
                 out.append((pd.Timestamp(rec["origin"]), quantile_loss(r, q0), quantile_loss(r, q1),
@@ -289,12 +304,17 @@ def iv_qualifies(check: pd.DataFrame, candidate: str, p_max: float = IV_P) -> bo
 
 
 def coverage(scores: pd.DataFrame, last_origin: pd.Timestamp) -> pd.DataFrame:
-    """Hit rates per horizon for all history, the last 52 weeks and live forecasts only."""
+    """Hit rates per horizon for all history, the last 52 weeks and live forecasts only. "Live only" counts a
+    (forecast, horizon) pair when it was logged before its outcome settled; "Live, incl. late" counts them all and
+    appears only when some pair was late, so leaving out late pairs is always visible."""
+    live = scores["source"] == "live"
     windows = {
         "All history": scores,
         "Last 52 weeks": scores[scores["origin"] > last_origin - pd.Timedelta(weeks=52)],
-        "Live only": scores[scores["source"] == "live"],
+        "Live only": scores[live & scores["in_time"]],
     }
+    if (live & ~scores["in_time"]).any():
+        windows["Live, incl. late"] = scores[live]
     rows = []
     for name, df in windows.items():
         for h in HORIZONS:
