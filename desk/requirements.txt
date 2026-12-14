@@ -7,3 +7,5 @@ yfinance>=0.2.40
 matplotlib>=3.8
 reportlab>=4.0
 pytest>=8.0
+scikit-learn==1.9.0   # H7 (prereg/h7.md fixes this version)
+openpyxl>=3.1         # State Street NAV files
