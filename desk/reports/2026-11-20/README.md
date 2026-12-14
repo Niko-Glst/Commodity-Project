@@ -22,3 +22,7 @@ The regular weekly note on Friday's close, with the weekend and the Sunday open 
 - `data/spring_panel.csv` (stretch and forward moves per weekly origin), `data/spring_state.csv` (Kalman value and stretch), `data/monday_daily.csv` and `data/monday_5m.csv` (Yahoo, Monday closes preliminary)
 
 Forecast dates count COMEX trading days and treat Thanksgiving (26 Nov) as a holiday, so "1 week" ends Mon 30 Nov. `summary.json` itself still counts plain business days (27 Nov). News items are from CNBC, Fortune and FinanceFeeds; the Kitco survey and analyst levels are second-hand via FinanceFeeds and labelled as such.
+
+## Erratum, 3 Dec 2026
+
+The 20 Nov forecast was logged on Mon 23 Nov at 21:31 UTC (16:31 New York), after that day's 13:30 settlement. Its inputs stop at 20 Nov, but its 1-day score is not a true forecast. The statement in the note that each forecast is logged before its outcome is known is wrong for this one. The PDF and the stored forecast are unchanged.

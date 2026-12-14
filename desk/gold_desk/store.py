@@ -43,7 +43,10 @@ def read_records() -> list[dict]:
 
 
 def upsert_live(record: dict) -> None:
-    records = [r for r in _read(LIVE) if r["origin"] != record["origin"]]
+    """Add a live forecast. A logged origin is never replaced: the record must stay what was known on the day."""
+    records = _read(LIVE)
+    if any(r["origin"] == record["origin"] for r in records):
+        raise ValueError(f"A live forecast for {record['origin']} is already logged; it is not replaced.")
     _write(LIVE, records + [record])
 
 

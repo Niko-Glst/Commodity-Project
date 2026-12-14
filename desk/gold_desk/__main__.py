@@ -18,7 +18,7 @@ import pandas as pd
 from .rolls import load_rolls
 from . import data, store
 from .backtest import coverage, score
-from .model import N_PATHS, make_forecast
+from .model import N_PATHS, Forecast, make_forecast
 from .summary import build
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
@@ -34,13 +34,19 @@ def cmd_forecast(args) -> None:
     prices = data.load(refresh=not args.cached)
     gold = data.gold(prices, args.asof)
     fc, _ = make_forecast(gold, source="live")
-    store.upsert_live(fc.to_record())
+    rolls = load_rolls()
+    logged = {r["origin"]: r for r in store.read_records() if r["source"] == "live"}.get(f"{fc.origin:%Y-%m-%d}")
+    if logged:                       # a logged forecast is never replaced; only the summary is rebuilt
+        fc = Forecast.from_record(logged)
+        print(f"origin {logged['origin']} was already logged at {logged.get('created_at')}; kept as it is")
+    else:
+        store.upsert_live(fc.to_record())
     records = store.read_records()
-    scores = score(records, gold, load_rolls())
+    scores = score(records, gold, rolls)
     origin = f"{fc.origin:%Y-%m-%d}"
     out = REPORTS / origin
     out.mkdir(parents=True, exist_ok=True)
-    summary = build(prices, fc, records, scores)
+    summary = build(prices, fc, records, scores, rolls)
     tested = out / "window_check.json"          # written by `window-check` for this origin, if run
     if tested.exists():
         summary["window_check"] = json.loads(tested.read_text(encoding="utf-8"))
@@ -86,7 +92,7 @@ def cmd_window_check(args) -> None:
     for name, window in WINDOW_CANDIDATES.items():
         rolling = [make_forecast(gold.loc[:o], source="backfill", n_paths=args.paths, window=window)[0].to_record()
                    for o in origins if returns_before[o] >= window]
-        check = window_check(base, rolling, gold).assign(window=name)
+        check = window_check(base, rolling, gold, load_rolls()).assign(window=name)
         check["qualifies"] = window_qualifies(check)
         rows.append(check)
     out = pd.concat(rows, ignore_index=True)
@@ -105,7 +111,7 @@ def cmd_iv_check(args) -> None:
     prices = data.load(refresh=not args.cached)
     gold = data.gold(prices)
     records = store.read_records()
-    out = iv_check(records, gold, data.gvz(refresh=not args.cached))
+    out = iv_check(records, gold, data.gvz(refresh=not args.cached), load_rolls())
     out["qualifies"] = out["candidate"].map({c: iv_qualifies(out, c) for c in IV_CANDIDATES})
     with pd.option_context("display.width", 200, "display.float_format", "{:.4f}".format):
         print(out.to_string(index=False))

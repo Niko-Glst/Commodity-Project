@@ -24,6 +24,9 @@ The forecast log only grows, so the track record maps more data every week.
 | 20 Nov 2026 | [gold_desk_2026-11-20.pdf](reports/2026-11-20/gold_desk_2026-11-20.pdf) | Weekly, Friday close, with the weekend, Monday's bounce (23 Nov) and the spring test; 22 slides in the weekly-monitor layout: desk view, ranges and touch odds, live scorecard (13 Nov 1-week range missed at the 0.5th percentile, Friday's 1-day range at the 96.8th), further reading ([README](reports/2026-11-20/README.md#weekly-desk-note-added-23-nov-2026)) |
 | 21 Nov 2026 | [gold_annual_review_2026.pdf](reports/2026-annual-review/gold_annual_review_2026.pdf) | Annual review 2026, year to 20 Nov (13 pages, portrait), incl. In Gold We Trust theses checked ([README](reports/2026-annual-review/README.md)) |
 | 25 Nov 2026 | [nova_gold_weekly_2026-11-25.pdf](reports/2026-11-25/nova_gold_weekly_2026-11-25.pdf) | Nova Gold Weekly (internal), holiday-week edition, Wednesday 25 Nov close; no forecast logged; the 27 Nov close is logged as the weekly record. 12 pages, revised after review on 27 Nov (previous teal look kept) ([CHANGELOG](reports/2026-11-25/CHANGELOG.md), [README](reports/2026-11-25/README.md)) |
+| 2 Dec 2026 | [nova_gold_weekly_2026-12-02.pdf](reports/2026-12-02/nova_gold_weekly_2026-12-02.pdf) | Nova Gold Weekly (internal), 25 Nov to the Wednesday 2 Dec close; 12 pages; no forecast logged; corrects the contract-switch date, the late 20 Nov log and the missing 27 Nov log ([CHANGELOG](reports/2026-12-02/CHANGELOG.md), [README](reports/2026-12-02/README.md)) |
+
+Erratum, 3 Dec 2026, to the rows above: the 20 Nov forecast was logged on Mon 23 Nov at 16:31 New York, after that day's settlement, so its 1-day score is not a live score. The 27 Nov close was not logged as a weekly record (the cloud routine could not reach Yahoo).
 
 Each note has its own folder `reports/<date>/` with the numbers behind it.
 Weekly notes add a row here; one-off notes also carry their data snapshot and
@@ -262,7 +265,7 @@ out-of-sample record.
 
 ## Nova Gold Weekly modules (added 27 Nov 2026)
 
-- `gold_desk/rolls.py` + `rolls.json`: futures rolls in Yahoo's continuous GC=F. `score(records, gold, rolls)` converts outcomes after a roll to the forecast's contract. `rolls=None` keeps the old behaviour; `__main__` and `report.py` pass `load_rolls()`. The 26 Nov 2026 roll was confirmed on the 27 Nov settlement; unverified rolls are skipped. Rolls in the backfill are not adjusted, and the fit's returns still contain roll jumps.
+- `gold_desk/rolls.py` + `rolls.json`: futures rolls in Yahoo's continuous GC=F. `score(records, gold, rolls)` converts outcomes after a roll to the forecast's contract. `rolls=None` keeps the old behaviour; `__main__` and `report.py` pass `load_rolls()`. The December to February switch is dated 30 Nov 2026 (corrected on 3 Dec; the 27 Nov entry said 26 Nov). A roll is verified only under the rule in `verification_errors`; unverified rolls are skipped. `splice` removes listed rolls from a price series. Rolls in the backfill are not adjusted, and the fit's returns still contain roll jumps.
 - `gold_desk/cycles.py`: 20/20 bear markets on monthly averages, "rise before" from the trough of the preceding bear market, and the trailing real rate (10-yr minus CPI y/y) with the TIPS yield alongside.
 - `gold_desk/model.py`: `filter_variance` carries a fit's variance through later returns without re-estimating. `exceed_odds` gives the share of days with a move larger than x, and the chance of at least one such day.
 - `gold_desk/drivers.py`: `MARKET_FACTORS` (no ETF flows or positioning, which follow the price) for the attribution in the weekly.

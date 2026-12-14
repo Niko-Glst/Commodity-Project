@@ -1,0 +1,159 @@
+[
+ {
+  "check": "Every market series used has a value on Wed 2 Dec and nothing later (unfinished 3 Dec row dropped)",
+  "result": "PASS",
+  "detail": "last date 2026-12-02; missing on 2 Dec: none"
+ },
+ {
+  "check": "GC=F is the December contract from 1 Oct to 27 Nov and the February contract from 30 Nov",
+  "result": "PASS",
+  "detail": "Dec part True, Feb part True"
+ },
+ {
+  "check": "No return of the series used crosses the 30 Nov roll (daily returns 25 Nov to 2 Dec match the February contract)",
+  "result": "PASS",
+  "detail": "max gap 0.021 pp"
+ },
+ {
+  "check": "Brent: BZ=F was the January contract on 30 Nov and the February contract on 1 Dec; the splice removes that jump",
+  "result": "PASS",
+  "detail": "ratio 0.9454; 1 Dec change +4.810%, unadjusted -0.909%"
+ },
+ {
+  "check": "Silver, copper and WTI daily returns from 27 Nov to 2 Dec match a single contract (copper's 27 Nov roll removed)",
+  "result": "PASS",
+  "detail": "{'silver': 0.00016, 'copper (spliced)': 0.0, 'WTI': 0.0}; copper ratio 1.00075"
+ },
+ {
+  "check": "GLD market price moves with COMEX gold (weekly correlation since 2025 above 0.95)",
+  "result": "PASS",
+  "detail": "price 0.980; NAV 0.928 (NAV struck at 10:00 New York)"
+ },
+ {
+  "check": "GLD daily NAV change matches the 10:00 ET February bar from 27 Nov to 2 Dec (within 0.5 pp)",
+  "result": "FAIL",
+  "detail": "gaps [0.15, 0.09, 0.52, 0.48] pp"
+ },
+ {
+  "check": "ICI money funds: institutional + retail = total",
+  "result": "PASS",
+  "detail": "max gap 1.0 $m"
+ },
+ {
+  "check": "Rebuilt 20 Nov paths reproduce the stored 1-day and 1-week quantile grids",
+  "result": "PASS",
+  "detail": "max gap $0.005"
+ },
+ {
+  "check": "Outcomes converted to December sit within 0.1% of the December contract's own settlements (23 Nov to 2 Dec)",
+  "result": "PASS",
+  "detail": "max gap 0.038%"
+ },
+ {
+  "check": "The partial week in the panel runs from Fri 27 Nov to Wed 2 Dec without the roll jump",
+  "result": "PASS",
+  "detail": "r_gold 0.00299; raw GC=F would give 0.01090"
+ },
+ {
+  "check": "2026 cycle path runs Feb to Nov (10 months)",
+  "result": "PASS",
+  "detail": "10 months"
+ },
+ {
+  "check": "CFTC: the net changes of the five trader groups add to zero (every long has a short)",
+  "result": "PASS",
+  "detail": "sum 0.00 t; report 2026-11-24"
+ },
+ {
+  "check": "5-minute February bars agree with the settlements on 30 Nov to 2 Dec at 13:30 ET (bar 13:25 to 13:30; 27 Nov: half day)",
+  "result": "PASS",
+  "detail": "[-0.4, -1.2, -0.4]"
+ },
+ {
+  "check": "5-minute GC=F is the December contract on 16 to 20 Nov (13:30 bar near its settlement)",
+  "result": "PASS",
+  "detail": "max gap $0.9"
+ },
+ {
+  "check": "27 Nov half day: last February bar is 12:55 and it is matched to the 13:00 stock close",
+  "result": "PASS",
+  "detail": "2026-11-27 12:55:00"
+ },
+ {
+  "check": "Gold at the stock close present for every trading day 16 Nov to 2 Dec",
+  "result": "PASS",
+  "detail": "12 days"
+ },
+ {
+  "check": "Exactly three live pairs cross the roll (30 Oct 1 month, 13 Nov 2 weeks, 20 Nov 1 week)",
+  "result": "PASS",
+  "detail": "[('2026-10-30', 21, 3599.1), ('2026-11-13', 10, 3636.9), ('2026-11-20', 5, 3636.9)]"
+ },
+ {
+  "check": "Roll-adjusted outcomes sit within 0.1% of the December settlements themselves",
+  "result": "PASS",
+  "detail": "max gap 0.036%"
+ },
+ {
+  "check": "Pairs that do not cross the roll score exactly as before",
+  "result": "PASS",
+  "detail": "6 pairs"
+ },
+ {
+  "check": "The only live pair logged after its outcome is the 20 Nov 1-day pair",
+  "result": "PASS",
+  "detail": "[('2026-11-20', 1)]"
+ },
+ {
+  "check": "Cycle detection on the fixed definitions finds the same nine peaks as the 19 Nov note",
+  "result": "PASS",
+  "detail": "['1974-12', '1980-01', '1980-09', '1983-02', '1987-12', '1996-02', '2008-03', '2011-09', '2026-02']"
+ },
+ {
+  "check": "store/live.jsonl unchanged by this script (no forecast logged)",
+  "result": "PASS",
+  "detail": "sha256 3011a7a847e3b782"
+ },
+ {
+  "check": "No em dash or en dash used as a dash in any page or chart text",
+  "result": "PASS",
+  "detail": "offending: none; strings checked: 948",
+  "render": true
+ },
+ {
+  "check": "Exactly one key block (the desk view)",
+  "result": "PASS",
+  "detail": "blue blocks: 1",
+  "render": true
+ },
+ {
+  "check": "Every chart has a takeaway title and a subtitle",
+  "result": "PASS",
+  "detail": "charts: 7",
+  "render": true
+ },
+ {
+  "check": "Units column filled for every row of the performance table",
+  "result": "PASS",
+  "detail": "all rows have a unit",
+  "render": true
+ },
+ {
+  "check": "All fonts embedded in the PDF",
+  "result": "PASS",
+  "detail": "standard-14 fonts: none; embedded font files: 4; base fonts: 4",
+  "render": true
+ },
+ {
+  "check": "No table mixes settlement and 16:00 ET gold prices",
+  "result": "PASS",
+  "detail": "tables: 20; 16:00 tables: 1",
+  "render": true
+ },
+ {
+  "check": "12 pages or fewer",
+  "result": "PASS",
+  "detail": "pages: 12",
+  "render": true
+ }
+]

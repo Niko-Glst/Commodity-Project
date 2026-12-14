@@ -87,3 +87,7 @@ This file records the revision of `gold_desk_2026-11-25.pdf` (16 pages, commit 4
 - **ISM and payroll dates (1 and 4 Dec):** the usual schedule, still to be confirmed.
 - **Page images:** viewed through the document viewer, because no PNG converter is installed.
 - **Audit with worktree isolation:** not possible in this session (worktree path check). A clean clone was used instead.
+
+## Erratum, 3 Dec 2026
+
+The lines above that call the 26 Nov roll confirmed are wrong: the "27 Nov settlement" was a provisional Yahoo row. Settled data date the switch to 30 Nov, ratio 3639.6 / 3668.5 = 0.992122. The 30 Nov and 1 Dec outcomes are converted with that ratio. Times marked 19:32 ET in this file were UTC (14:32 New York). No forecast was logged for 27 Nov.

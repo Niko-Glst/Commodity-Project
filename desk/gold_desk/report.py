@@ -32,7 +32,7 @@ from reportlab.platypus import (  # noqa: E402
     TableStyle,
 )
 
-from .rolls import load_rolls  # noqa: E402
+from .rolls import load_rolls, outcome_factor, splice  # noqa: E402
 from .backtest import score  # noqa: E402
 from .data import GOLD  # noqa: E402
 from .model import Forecast, touch_probabilities  # noqa: E402
@@ -104,6 +104,16 @@ def _legend(ax, ncol, order=None):
     order = order or list(range(len(h)))[::-1]
     ax.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center",
               bbox_to_anchor=(0.5, -0.12), ncol=ncol)
+
+
+def _in_contract(levels, factor: float):
+    """Round-number levels (in the contract of the latest close) moved to the contract of the previous forecast."""
+    return [type(lv)([lv[0] * factor, *lv[1:]]) if isinstance(lv, (list, tuple)) else lv * factor for lv in levels]
+
+
+def _track_rows(cov: pd.DataFrame) -> pd.Series:
+    """1-week and 1-month rows for every window, and the 1-day rows of the live windows (a late pair is a 1-day pair)."""
+    return cov["h"].isin([5, 21]) | ((cov["h"] == 1) & cov["window"].str.startswith("Live"))
 
 
 def chart_scorecard(gold, prev: Forecast, origin, levels, out: Path, prefix: str = "Last week's ",
@@ -187,12 +197,14 @@ def build_pdf(origin: str, report_dir: Path, prices: pd.DataFrame, records: list
     family, F = _fonts()
     _style(family)
 
-    gold = prices[GOLD].dropna().loc[:origin]
+    rolls = load_rolls()
+    raw = prices[GOLD].dropna().loc[:origin]
+    gold = splice(raw, rolls)                        # no return crosses a listed roll
     by_origin = {r["origin"]: r for r in records}
     fc = Forecast.from_record(by_origin[origin])
     earlier = [r for r in records if r["origin"] < origin]
     prev = Forecast.from_record(earlier[-1]) if earlier else None
-    scores = score(records, gold, load_rolls())
+    scores = score(records, raw, rolls)
     levels = news.get("levels", [])
     tmp = report_dir / "_charts"
     tmp.mkdir(exist_ok=True)
@@ -302,7 +314,7 @@ def build_pdf(origin: str, report_dir: Path, prices: pd.DataFrame, records: list
     story.append(kpis([
         ("Close", f"{fc.spot:,.0f}", f"{o:%a %d %b}", INK),
         ("Week" if one_week else f"Since {p_date}", f"{wk_change:+.1%}",
-         f"from {week['prev_spot']:,.0f}" if week else "first note", signed(wk_change)),
+         f"from {week.get('prev_spot_now', week['prev_spot']):,.0f}" if week else "first note", signed(wk_change)),
         ("Model vol", f"{m['vol_next']:.1%}",
          f"{last_wk} {m['prev_vol_next']:.1%}" if m.get("prev_vol_next") else "annualised", INK),
         ("1-week 90% range", f"{fwd[0]['q5']:,.0f}-{fwd[0]['q95']:,.0f}", f"to {pd.Timestamp(fwd[0]['date']):%d %b}", INK),
@@ -343,9 +355,10 @@ def build_pdf(origin: str, report_dir: Path, prices: pd.DataFrame, records: list
 
     # ---- Scorecard
     lf = summary.get("last_forecast")
+    factor = outcome_factor(prev.origin, o, rolls) if prev is not None else 1.0   # in the contract of that forecast
     if prev is not None and lf:
         block = [Paragraph(f"Scorecard: {last_wks} ranges vs what happened", S["h2"]),
-                 img(chart_scorecard(gold, prev, o, levels, tmp / "score.png",
+                 img(chart_scorecard(gold * factor, prev, o, _in_contract(levels, factor), tmp / "score.png",
                                      prefix="Last week's " if one_week else f"{p_date} ",
                                      since="this week" if one_week else f"since {p_date}")), Spacer(1, 3)]
         pit = lf["pit"]
@@ -355,7 +368,7 @@ def build_pdf(origin: str, report_dir: Path, prices: pd.DataFrame, records: list
         x_sigma = lf["worst_day_x_sigma"] or 0
         rows = [["Check", "Last week's model" if one_week else f"Model of {p_date}", "Realised", "Verdict"],
                 [f"Close on {o:%d %b}", f"90% range {lf['band90'][0]:,.0f} to {lf['band90'][1]:,.0f}",
-                 f"{fc.spot:,.0f}  ({pit:.0%} percentile)", verdict],
+                 f"{fc.spot * factor:,.0f}  ({pit:.0%} percentile)", verdict],
                 ["Biggest daily drop", f"typical day {lf['prev_daily_sigma']:.2%}",
                  f"{lf['worst_day_ret']:+.2%} on {pd.Timestamp(lf['worst_day']):%a %d %b} ({x_sigma:.1f}x typical)",
                  tag("Tail day", RED) if x_sigma >= 2.5 else tag("Normal", GREEN)],
@@ -395,7 +408,7 @@ def build_pdf(origin: str, report_dir: Path, prices: pd.DataFrame, records: list
                            "90% of closes inside its 90% range, 5% below and 5% above.", S["body"]),
                  Spacer(1, 2), img(chart_track(scores, tmp / "track.png")), Spacer(1, 3)]
         rows = [["Window", "Horizon", "Forecasts", "Inside 90%", "Below 5%", "Above 95%", "Kupiec p"]]
-        for _, r in cov[cov["h"].isin([5, 21])].iterrows():
+        for _, r in cov[_track_rows(cov)].iterrows():
             if not r["n"]:
                 continue
             rows.append([r["window"], f"{r['h']} day{'s' if r['h'] > 1 else ''}", f"{r['n']:,}", f"{r['inside90']:.0%}",

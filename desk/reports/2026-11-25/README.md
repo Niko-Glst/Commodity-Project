@@ -18,3 +18,11 @@ Points to know:
 - **Partial-week attribution:** uses betas from the 156 weeks to 20 Nov, without positioning (no CFTC report for 23-25 Nov) and without the intercept. The 25 Nov real yield comes from the Treasury par real curve, because FRED DFII10 ends on 24 Nov.
 - **Cycles:** taken from `reports/2026-11-19-cycles/cycles.json`. All eight past peaks are used, and November 2026 is the COMEX average to 25 Nov (month to date).
 - **Sources:** narratives cite dated sources. Single-source items are labelled: Nvidia news (BigGo Finance) and bank forecasts (Yahoo Finance, citing a Reuters poll).
+
+## Erratum, 3 Dec 2026
+
+- Yahoo's daily GC=F switched to February on 30 Nov, not 26 Nov. The 27 Nov weekly change contains no switch.
+- The 27 Nov forecast was not logged.
+- The 20 Nov 1-day score was logged after its outcome (see `reports/2026-12-02/CHANGELOG.md`), so "2 misses in 6" is 1 in 5 counting only forecasts logged in time.
+- WTI (CL=F) switched contracts on 23 Nov (0.7%); the oil line of the attribution contains that jump.
+- Claims that the Thursday 26 Nov bar was February are based on provisional data.

@@ -13,6 +13,7 @@ from .backtest import (SHADOW_SHRINK, WINDOW_CANDIDATES, coverage, drift_check, 
                        origin_position)
 from .data import GOLD, TICKERS
 from .model import FAN_Q, GRID_Q, HORIZONS, Forecast, make_forecast
+from .rolls import outcome_factor, splice
 
 
 def _pit_at(prev: Forecast, h: int, price: float) -> tuple[float, bool]:
@@ -23,9 +24,14 @@ def _pit_at(prev: Forecast, h: int, price: float) -> tuple[float, bool]:
     return float(np.interp(price, fan, np.array(FAN_Q) / 100, left=0.005, right=0.995)), False
 
 
-def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.DataFrame) -> dict:
-    gold = prices[GOLD].dropna().loc[: fc.origin]
+def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.DataFrame,
+          rolls: list[dict] | None = None) -> dict:
+    """`gold` is spliced: earlier closes are in the contract of the latest close, so no move crosses a listed roll.
+    The previous forecast is compared in its own contract (the close is converted back with `factor`)."""
+    raw = prices[GOLD].dropna().loc[: fc.origin]
+    gold = splice(raw, rolls)
     filled = prices.loc[: fc.origin].ffill()
+    filled[GOLD] = gold.reindex(filled.index).ffill()
     earlier = [r for r in records if pd.Timestamp(r["origin"]) < fc.origin]
     prev = Forecast.from_record(earlier[-1]) if earlier else None
     out: dict = {
@@ -35,15 +41,17 @@ def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.Da
         "n_live": sum(r["source"] == "live" for r in records),
     }
 
-    # Context
-    peak_date = gold.idxmax()
-    before = gold.iloc[:-1]
-    below = before[before <= fc.spot]
+    # Context: the peak, the year low and the year to date are traded front-month prices (rolls not removed)
+    peak_date = raw.idxmax()
+    before = raw.iloc[:-1]
+    spliced = gold.iloc[:-1]
+    below = spliced[spliced <= fc.spot]
     year = before.loc[f"{fc.origin.year}-01-01":]
     out["context"] = {
-        "peak": round(float(gold.max()), 2),
+        "basis": "front month, rolls not removed",
+        "peak": round(float(raw.max()), 2),
         "peak_date": f"{peak_date:%Y-%m-%d}",
-        "from_peak": fc.spot / float(gold.max()) - 1,
+        "from_peak": fc.spot / float(raw.max()) - 1,
         "lowest_close_since": f"{below.index[-1]:%Y-%m-%d}" if len(below) else None,
         "year_low_before": round(float(year.min()), 2) if len(year) else None,
         "year_low_before_date": f"{year.idxmin():%Y-%m-%d}" if len(year) else None,
@@ -75,13 +83,17 @@ def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.Da
         week = gold.iloc[pos0:]
         rets = np.log(week).diff().dropna()
         h = len(week) - 1
-        pit, exact = _pit_at(prev, h, fc.spot) if 1 <= h <= len(prev.fan[50]) else (None, False)
+        factor = outcome_factor(prev.origin, fc.origin, rolls)
+        close = fc.spot * factor
+        pit, exact = _pit_at(prev, h, close) if 1 <= h <= len(prev.fan[50]) else (None, False)
         sigma = float(np.sqrt(prev.fit.var_next))
         worst = rets.idxmin() if len(rets) else None
         out["week"] = {
             "prev_origin": f"{prev.origin:%Y-%m-%d}",
             "prev_spot": round(prev.spot, 2),
-            "change": fc.spot / prev.spot - 1,
+            "prev_spot_now": round(prev.spot / factor, 2),      # the same price in the contract of this close
+            "change": close / prev.spot - 1,
+            "roll_factor": factor,
             "days": [{"date": f"{d:%Y-%m-%d}", "close": round(float(v), 2),
                       "ret": float(np.expm1(rets[d])) if d in rets.index else None}
                      for d, v in week.items()],
@@ -93,9 +105,9 @@ def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.Da
                 "pit": pit,
                 "pit_exact": exact,
                 "band90": [round(float(prev.fan[5][h - 1]), 2), round(float(prev.fan[95][h - 1]), 2)],
-                "inside90": bool(prev.fan[5][h - 1] <= fc.spot <= prev.fan[95][h - 1]),
-                "lowest_close": round(float(week.iloc[1:].min()), 2),
-                "highest_close": round(float(week.iloc[1:].max()), 2),
+                "inside90": bool(prev.fan[5][h - 1] <= close <= prev.fan[95][h - 1]),
+                "lowest_close": round(float(week.iloc[1:].min()) * factor, 2),
+                "highest_close": round(float(week.iloc[1:].max()) * factor, 2),
                 "prev_daily_sigma": sigma,
                 "worst_day": f"{worst:%Y-%m-%d}" if worst is not None else None,
                 "worst_day_ret": float(np.expm1(rets.min())) if len(rets) else None,
@@ -117,7 +129,7 @@ def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.Da
         for row in cov.to_dict("records")
     ]
 
-    check = drift_check(records, gold)
+    check = drift_check(records, raw, rolls=rolls)
     out["drift_check"] = {
         "candidate": f"{SHADOW_SHRINK:g} x expanding mean of daily log returns",
         "qualifies": drift_qualifies(check),
@@ -127,7 +139,7 @@ def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.Da
     # Shadow: what a rolling estimation window would say this week (the note uses the full sample)
     out["rolling"] = []
     for name, window in WINDOW_CANDIDATES.items():
-        alt, _ = make_forecast(gold, window=window)
+        alt, _ = make_forecast(raw, window=window)
         out["rolling"].append({
             "window": name, "returns": window, "vol_next": alt.fit.vol_next,
             "vol_long_run": alt.fit.vol_long_run, "persistence": alt.fit.persistence, "nu": alt.fit.nu,
