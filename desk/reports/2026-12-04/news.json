@@ -1,0 +1,96 @@
+{
+ "title": "Desk note: weekly update to Fri 4 Dec 2026",
+ "bottom_line": "Gold rose <b>6.8%</b> in the two weeks since the last logged forecast, from 3,543 (20 Nov, in February terms) to <b>3,783.3</b>. No forecast was logged for 27 Nov (the cloud job could not reach Yahoo), so this note scores the 20 Nov forecast over 9 trading days: the close sits at the <b>87th percentile</b>, inside its 90% range. The move came in three bursts: Monday 23 Nov (+3.9%), Thanksgiving Friday 27 Nov (+2.9%) and Thursday 3 Dec (+2.5%), against a firmer dollar (+1.0%) and a higher 10-year yield (+11 bp to 5.02%). On Friday, November payrolls fell by 6,000, the first fall since August, with 78,000 revised away from the two months before (Kitco, FinScans); gold reversed early losses and closed +0.3%. Silver gained 11.3%. Model volatility is <b>29.1%</b> (28.1% on 20 Nov). 90% range for the week to 11 Dec: <b>3,546 to 4,045</b>, a week that holds the Fed decision on 9 Dec. Archive note written on Mon 14 Dec; the 4 Dec forecast itself was logged on Sat 5 Dec, 11:39 UTC.",
+ "day_notes": {
+  "2026-11-23": "Biggest gain of the fortnight; the desk's drivers explain little of it",
+  "2026-11-27": "Thanksgiving Friday, shortened session",
+  "2026-11-30": "COMEX front month switches from December to February; dollar strength weighs (Kitco, investingLive)",
+  "2026-12-01": "ISM manufacturing 55.4 vs 55.0 expected",
+  "2026-12-02": "ADP private jobs 76k vs 80k expected; most of the gain came before the 8:15 release",
+  "2026-12-03": "Jobless claims 181k, lowest since 1969 (Reuters); ISM services 55.8; bitcoin slump, lower oil",
+  "2026-12-04": "November payrolls -6k; gold erases early losses (Kitco)"
+ },
+ "reads": {
+  "GC=F": "+6.8% over two weeks, in three single-day bursts",
+  "SI=F": "+11.3%, outrunning gold",
+  "CL=F": "-1.0%, flat net",
+  "^TNX": "+11 bp to 5.02%: gold rose against higher yields",
+  "DX-Y.NYB": "+1.0% to 104.9; a 20-month high on 3 Dec (FXStreet)",
+  "^GSPC": "+5.6%: risk appetite strong",
+  "^VIX": "21.7"
+ },
+ "bullets": [
+  {
+   "title": "Gold rose against the usual headwinds",
+   "text": "a higher 10-year yield and a firmer dollar would normally weigh on gold. Over these two weeks gold gained 6.8% anyway. On 3 Dec the press named a rotation out of bitcoin ('a nice rotation out of bitcoin', P. Streible, Blue Line, in Reuters), lower oil and fund buying above $3,700 (O. Hansen, Saxo, in Kitco)."
+  },
+  {
+   "title": "The labour market softened",
+   "text": "ADP private jobs 76,000 (2 Dec, vs 80,000 expected); November payrolls -6,000 with downward revisions of 78,000 (4 Dec, Kitco, FinScans). Jobless claims were very low at 181,000 (Reuters), so layoffs are not rising. Markets still priced a 25 bp hike on 9 Dec at well above 90% (Kitco, 4 Dec)."
+  },
+  {
+   "title": "The contract switch",
+   "text": "Yahoo's GC=F moved from the December to the February contract on 30 Nov (ratio 0.9921, about +0.8% carry). The desk splices the series, so the 6.8% is a like-for-like change. The fit's returns still contain this switch day (a known limit)."
+  },
+  {
+   "title": "What the model said and what happened",
+   "text": "the 20 Nov forecast gave a 90% range of 3,226 to 3,833 for 4 Dec (9 trading days, in December-contract terms). Gold's 3,783 close is 3,753 in those terms: the 87th percentile, high but inside. The worst day was Tuesday 24 Nov (-2.5%, 1.4 daily sigmas). Volatility rose from 28.1% to 29.1%, so the new range is wide: 3,546 to 4,045."
+  }
+ ],
+ "levels": [
+  3515.4,
+  3800
+ ],
+ "watch_list": [
+  [
+   "Wed 9 Dec, 14:00 ET: FOMC decision",
+   "A 25 bp hike is priced; COMEX settles at 13:30, before the statement"
+  ],
+  [
+   "Thu 10 Dec, 08:30 ET: November CPI",
+   "First inflation print after the hike (BLS schedule)"
+  ],
+  [
+   "3,546 and 4,045",
+   "The 90% range of the 4 Dec forecast for Fri 11 Dec"
+  ]
+ ],
+ "sources": [
+  {
+   "name": "Kitco, 4 Dec (payrolls)",
+   "url": "https://www.kitco.com/news/article/2026-12-04/gold-price-bounce-near-session-lows-after-us-economy-lost-6k-jobs-november"
+  },
+  {
+   "name": "FinScans, 4 Dec",
+   "url": "https://finscans.com/news/2026/12/04/gold-rallies-to-3753-as-us-payrolls-shrink-by-6k-in-november"
+  },
+  {
+   "name": "Kitco AM report, 4 Dec",
+   "url": "https://www.kitco.com/news/article/2026-12-04/gold-silver-retreat-us-payrolls-unexpectedly-decline-kitco-am-report"
+  },
+  {
+   "name": "Reuters via Yahoo Finance, 3 Dec",
+   "url": "https://finance.yahoo.com/markets/commodities/articles/gold-jumps-two-week-high-125104246.html"
+  },
+  {
+   "name": "Kitco, 3 Dec (ISM services)",
+   "url": "https://kitco.com/news/article/2026-12-03/gold-rises-3765oz-after-ism-services-pmi-improves-558-november"
+  },
+  {
+   "name": "FXStreet, 3 Dec",
+   "url": "https://www.fxstreet.com/news/gold-soars-as-bitcoin-plunges-11-usd-hits-new-20-month-high-202612031945"
+  },
+  {
+   "name": "Kitco, 2 Dec (ADP)",
+   "url": "https://www.kitco.com/news/article/2026-12-02/gold-prices-trading-near-session-highs-adp-says-76k-jobs-created-november"
+  },
+  {
+   "name": "BLS CPI schedule",
+   "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+  },
+  {
+   "name": "Prices: Yahoo Finance (GC=F checked against GCG27.CMX)",
+   "url": "https://finance.yahoo.com/quote/GC=F"
+  }
+ ]
+}
