@@ -152,6 +152,11 @@ def cmd_journal_score(args) -> None:
     print(json.dumps(journal.summary(ev), indent=1))
 
 
+def cmd_daily(args) -> None:
+    from .daily import run
+    print(f"wrote {run(refresh=not args.cached)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="gold_desk")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -188,6 +193,9 @@ def main() -> None:
     p.add_argument("--high", type=float, required=True, help="your 90%% range, upper end")
     p.add_argument("--why", help="one line of reasoning")
     p.set_defaults(func=cmd_journal_add)
+    p = sub.add_parser("daily", help="one-page daily analysis: gold now against the model (intraday, provisional)")
+    p.add_argument("--cached", action="store_true")
+    p.set_defaults(func=cmd_daily)
     p = sub.add_parser("journal-score", help="score your journal against the desk model and the base rate")
     p.add_argument("--cached", action="store_true")
     p.set_defaults(func=cmd_journal_score)

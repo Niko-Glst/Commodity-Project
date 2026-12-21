@@ -12,12 +12,13 @@ The model sizes moves; it never calls direction (test H7, `h7/README.md`). Price
 | 20 Nov | 3,515.4 | 28.1% | 3,298 to 3,751 | 3,636.9 (30 Nov)* | 82% | yes | `2026-11-20/`, `2026-11-20-weekly/`, holiday note `2026-11-25/` |
 | 27 Nov | 3,639.6 | 30.5% | 3,400 to 3,905 (rebuilt) | about 3,753 (4 Dec)* | 78% (rebuilt) | yes (rebuilt, not live) | not logged (the cloud job could not reach Yahoo); reconstructed note `2026-11-27/`, made 14 Dec, not live; drafts `2026-12-02/`, `2026-12-03/` |
 | 4 Dec | 3,783.3 | 29.1% | 3,546 to 4,045 | 3,743.7 (11 Dec) | 40% | yes | `2026-12-04/` (archive note, written 14 Dec) |
-| 11 Dec | 3,743.7 | 26.7% | 3,527 to 3,981 | due 18 Dec | | | `2026-12-11/` |
+| 11 Dec | 3,743.7 | 26.7% | 3,527 to 3,981 | 3,677.9 (18 Dec) | 31% | yes | `2026-12-11/` |
+| 18 Dec | 3,677.9 | 27.7% | 3,457 to 3,917 | due 28 Dec (Christmas) | | | `2026-12-18/`; daily notes in `daily/` |
 
 \* In December-contract terms (the front month switched to February on 30 Nov; ratio 0.992122). The 27 Nov row is a
 reconstruction from closes to 27 Nov, made afterwards: it is not counted in the live record below.
 
-Live week-ahead ranges: 3 of 4 held. A calibrated 90% range misses about 1 week in 10; four weeks say nothing yet about
+Live week-ahead ranges: 4 of 5 held. A calibrated 90% range misses about 1 week in 10; five weeks say nothing yet about
 the model's quality.
 
 ## Why it moved (as reported at the time; sources in each note)
@@ -33,9 +34,11 @@ the model's quality.
   weak jobs data (ADP 76k, payrolls -6k) and, on 3 Dec, a reported rotation out of bitcoin.
 - **4 to 11 Dec (-1.0%):** the Fed hiked 25 bp to 4.00-4.25% on 9 Dec and pointed to more in 2027; November CPI followed on
   10 Dec (-0.1% m/m); the dollar rose while the 10-year yield fell 14 bp; silver -5.2%, oil -7.2%.
+- **11 to 18 Dec (-1.8%):** a whipsaw week (five daily moves of 1.3% to 2.7%); the dollar near a 21-month high, the
+  10-year yield +10 bp, hot core PPI on 16 Dec kept a January hike priced; the Bank of Japan hiked to 1.50% on 18 Dec.
 
 ## What changed in the model
 
-Volatility went from 21.3% (30 Oct) to a peak of 29.1% (4 Dec) after the November slide, and eased to 26.7% (11 Dec) after
-a calm week. The ranges widen and narrow with it. Every other test of a change (drift, rolling window, GVZ, spring, ML
+Volatility went from 21.3% (30 Oct) to a peak of 29.1% (4 Dec) after the November slide, eased to 26.7% (11 Dec) after
+a calm week and rose to 27.7% (18 Dec) after a week of large daily swings. The ranges widen and narrow with it. Every other test of a change (drift, rolling window, GVZ, spring, ML
 direction) failed its pre-registered rule, so the model itself is unchanged.

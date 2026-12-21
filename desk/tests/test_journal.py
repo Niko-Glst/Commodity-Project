@@ -51,3 +51,10 @@ def test_evaluate_uses_desk_outcome_and_flags_late(monkeypatch, tmp_path):
     s = journal.summary(ev)
     assert s["weeks"] == 2 and s["in_time"] == 1 and s["brier_user"] == pytest.approx(0.36)
     assert np.isclose(s["interval_desk"], 4045.2 - 3545.6)
+
+
+def test_forecast_dates_skip_christmas_and_new_year():
+    from gold_desk.summary import trading_days_after
+    d = trading_days_after("2026-12-18", 10)
+    assert trading_days_after("2026-12-18", 21)[-1] == pd.Timestamp("2027-01-21")
+    assert d[4] == pd.Timestamp("2026-12-28") and pd.Timestamp("2026-12-25") not in d and pd.Timestamp("2027-01-01") not in d
