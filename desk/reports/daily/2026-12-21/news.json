@@ -1,0 +1,23 @@
+{
+ "headline": "Lower again as the 10-year yield goes back above 5%.",
+ "bullets": [
+  "Rates: the 10-year yield is back above 5% (5.02%, +4 bp on the day, Yahoo). One outlet links gold's fall to higher yields on January hike bets and to technical selling after recent weakness (IUX, citing analyst J. Wyckoff; single source).",
+  "Backdrop: two weekly losses in a row; the Fed hiked on 9 Dec and a January hike is about 85% priced (press, 18 Dec). The dollar index is flat today at 106.2, near a 21-month high.",
+  "Next: November PCE inflation and Q3 GDP on Wed 23 Dec (per press); a shortened session on Thu 24 Dec; closed Fri 25 Dec.",
+  "Today's move is 0.6 daily sigmas: an ordinary day for 27.7% volatility. The model gives no direction."
+ ],
+ "sources": [
+  {
+   "name": "IUX, 21 Dec",
+   "url": "https://www.iux24.com/news/gold-falls-as-us-treasury-yields-rise-on-rate-hike-expectations-ahead-of-inflation-data-20261221/"
+  },
+  {
+   "name": "Yahoo Finance, 21 Dec",
+   "url": "https://finance.yahoo.com/markets/commodities/articles/gold-price-today-december-21-111002601.html"
+  },
+  {
+   "name": "Invezz, 18 Dec",
+   "url": "https://invezz.com/news/2026/12/18/gold-price-today-second-weekly-fall-fed-boj-rate-hikes/"
+  }
+ ]
+}

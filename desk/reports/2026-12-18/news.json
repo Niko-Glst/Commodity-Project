@@ -1,0 +1,114 @@
+{
+ "title": "Desk note: weekly update to Fri 18 Dec 2026",
+ "bottom_line": "Gold fell <b>1.8%</b> to <b>3,677.9</b> (February contract), its second weekly loss, in a whipsaw week: -1.5%, +1.3%, -2.7%, +2.6%, -1.5%. The 11 Dec forecast held: the close sits at the <b>31st percentile</b> of its range, inside 3,527 to 3,981. The dollar index rose 0.7% to 106.3, near a 21-month high, and the 10-year yield 10 bp to 4.98%. Hot core PPI on Wednesday kept a January Fed hike in play (about 83-85% priced, per press), and the Bank of Japan raised its rate to 1.50% on Friday. Oil rose 5.3% on Hormuz attacks; stocks rose 3.3% and the VIX fell to 17.4. Model volatility rose to <b>27.7%</b> from 26.7%. New 90% range for five trading days, to <b>Mon 28 Dec</b> (Christmas falls in between): <b>3,457 to 3,917</b>. The forecast was logged Mon 21 Dec at 12:18 New York, after Monday's early fall was visible; its inputs stop at Friday's close.",
+ "day_notes": {
+  "2026-12-14": "Oil rebounds on Hormuz tanker attacks; hike fears weigh (The National; Reuters via press)",
+  "2026-12-15": "Partial rebound",
+  "2026-12-16": "Worst day: hot core PPI; dollar near a 21-month high; January hike odds about 83% (USAGOLD, Nation Thailand)",
+  "2026-12-17": "Rebound as the dollar eases (Kitco, Nation Thailand)",
+  "2026-12-18": "Dollar and yields up; Bank of Japan hikes to 1.50% (Invezz, Centrino Capital)"
+ },
+ "reads": {
+  "GC=F": "-1.8%: second weekly loss, five big days in a row",
+  "SI=F": "-1.3%",
+  "CL=F": "+5.3%: Hormuz attacks reversed the oil slide",
+  "^TNX": "+10 bp to 4.98%",
+  "DX-Y.NYB": "+0.7% to 106.3, near a 21-month high (our reading: the main headwind)",
+  "^GSPC": "+3.3%",
+  "^VIX": "Down to 17.4 from 23.3"
+ },
+ "bullets": [
+  {
+   "title": "The dollar and the hike path again",
+   "text": "the dollar index rose to 106.3, near its highest in 21 months (Nation Thailand, Kitco), and the 10-year yield rose 10 bp. Hot core producer prices on 16 Dec kept a January Fed hike priced at about 83% (Nation Thailand) to 85% (press, 18 Dec). Gold's worst day, -2.7% on 16 Dec, came with that PPI print; the +2.6% rebound on 17 Dec came as the dollar eased (Kitco)."
+  },
+  {
+   "title": "Rate hikes abroad",
+   "text": "the Bank of Japan raised its policy rate to 1.50% on 18 Dec (Invezz, Centrino Capital); Invezz describes global rate-hike fears weighing on gold. The Bank of England held on 17 Dec (Eastern Herald; single outlet)."
+  },
+  {
+   "title": "Big days, but within the model",
+   "text": "the five daily moves were 0.8 to 1.6 daily sigmas each, large but normal for 27% volatility; the worst, -2.7% on 16 Dec, was 1.6 sigmas. Volatility rose from 26.7% to 27.7%, so the new range is slightly wider. The model has no view on direction (zero drift; test H7)."
+  },
+  {
+   "title": "Track record",
+   "text": "live week-ahead ranges: 4 of 5 held (30 Oct, 20 Nov, 4 Dec, 11 Dec; 13 Nov missed). Too few weeks to judge the model."
+  },
+  {
+   "title": "Since the close (Mon 21 Dec, provisional)",
+   "text": "gold traded lower again on Monday morning: spot about $3,644 at 06:00 New York, -0.8% (Yahoo Finance); February futures about 3,642. See the daily note of 21 Dec."
+  }
+ ],
+ "levels": [
+  3515.4,
+  3800
+ ],
+ "watch_list": [
+  [
+   "Wed 23 Dec: November PCE inflation and Q3 GDP (third estimate)",
+   "Inflation data before the January FOMC (date per press)"
+  ],
+  [
+   "Thu 24 Dec: shortened session; Fri 25 Dec: Christmas, closed",
+   "Thin trading: the 1-week horizon ends Mon 28 Dec"
+  ],
+  [
+   "3,457 and 3,917",
+   "The 90% range of the 18 Dec forecast for Mon 28 Dec"
+  ],
+  [
+   "3,515: the 2026 closing low (20 Nov, December contract)",
+   "About 3,543 in February terms"
+  ]
+ ],
+ "sources": [
+  {
+   "name": "USAGOLD, 16 Dec",
+   "url": "https://www.usagold.com/daily-precious-metals-market-report-december-16-2026/"
+  },
+  {
+   "name": "Nation Thailand, 16 Dec",
+   "url": "https://www.nationthailand.com/business/trading-investment/40074724"
+  },
+  {
+   "name": "Kitco (Reuters), 16 Dec",
+   "url": "https://www.kitco.com/news/off-the-wire/2026-12-16/gold-falls-firm-dollar-sticky-inflation-keeps-interest-rates-focus"
+  },
+  {
+   "name": "Kitco, 17 Dec",
+   "url": "http://www.kitco.com/news/article/2026-12-17/gold-and-silver-rebound-us-dollar-eases-wall-street-surges-despite-elevated"
+  },
+  {
+   "name": "Nation Thailand, 17 Dec",
+   "url": "https://www.nationthailand.com/business/trading-investment/40074765"
+  },
+  {
+   "name": "Eastern Herald, 17 Dec",
+   "url": "https://easternherald.com/market/gold-price-today-december-17-2026/"
+  },
+  {
+   "name": "Invezz, 18 Dec",
+   "url": "https://invezz.com/news/2026/12/18/gold-price-today-second-weekly-fall-fed-boj-rate-hikes/"
+  },
+  {
+   "name": "Centrino Capital, 18 Dec",
+   "url": "https://centrinocapital.com/insights/market-news-2026-12-18"
+  },
+  {
+   "name": "Political.org, 17 Dec",
+   "url": "https://political.org/2026/12/17/gold-heads-for-second-straight-weekly-loss-as-fed-rate-hike-bets-build/"
+  },
+  {
+   "name": "The National, 14 Dec",
+   "url": "https://www.thenationalnews.com/business/energy/2026/12/14/oil-prices-today-hormuz-attacks/"
+  },
+  {
+   "name": "Yahoo Finance, 21 Dec",
+   "url": "https://finance.yahoo.com/markets/commodities/articles/gold-price-today-december-21-111002601.html"
+  },
+  {
+   "name": "Prices: Yahoo Finance (GC=F checked against GCG27.CMX)",
+   "url": "https://finance.yahoo.com/quote/GC=F"
+  }
+ ]
+}

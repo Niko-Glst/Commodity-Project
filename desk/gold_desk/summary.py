@@ -16,6 +16,18 @@ from .model import FAN_Q, GRID_Q, HORIZONS, Forecast, make_forecast
 from .rolls import outcome_factor, splice
 
 
+
+# COMEX full-day closures used to label forecast dates (labels only; scoring uses the real trading days in the data).
+# Yahoo's GC=F has no row on these US holidays (checked against its 2025-26 gaps: MLK, Presidents' Day, Good Friday,
+# Memorial Day, Labor Day, Thanksgiving, Christmas, New Year), so the labels skip them too. Extend each year.
+EXCHANGE_HOLIDAYS = ("2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
+                     "2027-09-06", "2027-11-25")
+
+
+def trading_days_after(origin, n: int) -> pd.DatetimeIndex:
+    """The next n weekdays after `origin`, skipping EXCHANGE_HOLIDAYS."""
+    return pd.bdate_range(pd.Timestamp(origin) + pd.Timedelta(days=1), periods=n, freq="C", holidays=list(EXCHANGE_HOLIDAYS))
+
 def _pit_at(prev: Forecast, h: int, price: float) -> tuple[float, bool]:
     """PIT of `price` h days after the previous origin; exact on scored horizons, else from the fan."""
     if h in prev.grid:
@@ -71,7 +83,7 @@ def build(prices: pd.DataFrame, fc: Forecast, records: list[dict], scores: pd.Da
     }
 
     # Ranges from here
-    dates = pd.bdate_range(fc.origin + pd.Timedelta(days=1), periods=len(fc.fan[50]))
+    dates = trading_days_after(fc.origin, len(fc.fan[50]))
     out["forward"] = [
         {"h": h, "date": f"{dates[h - 1]:%Y-%m-%d}",
          **{f"q{q}": round(float(fc.fan[q][h - 1]), 2) for q in FAN_Q}}

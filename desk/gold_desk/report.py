@@ -35,6 +35,7 @@ from reportlab.platypus import (  # noqa: E402
 from .rolls import load_rolls, outcome_factor, splice  # noqa: E402
 from .backtest import score  # noqa: E402
 from .data import GOLD  # noqa: E402
+from .summary import trading_days_after  # noqa: E402
 from .model import Forecast, touch_probabilities  # noqa: E402
 
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#898781"
@@ -120,7 +121,7 @@ def chart_scorecard(gold, prev: Forecast, origin, levels, out: Path, prefix: str
                     since: str = "this week") -> Path:
     realised = gold.loc[prev.origin:origin].iloc[1:]
     n_show = max(len(realised), 5)
-    extra = pd.bdate_range(realised.index[-1] + pd.Timedelta(days=1), periods=n_show - len(realised))
+    extra = trading_days_after(realised.index[-1], n_show - len(realised))
     dates = [*realised.index, *extra]
     fig, ax = plt.subplots(figsize=(7.2, 2.0))
     _fan(ax, dates, prev.fan, prev.origin, prev.spot, prefix)
@@ -140,7 +141,7 @@ def chart_scorecard(gold, prev: Forecast, origin, levels, out: Path, prefix: str
 
 
 def chart_forward(gold, fc: Forecast, levels, out: Path) -> Path:
-    dates = pd.bdate_range(fc.origin + pd.Timedelta(days=1), periods=len(fc.fan[50]))
+    dates = trading_days_after(fc.origin, len(fc.fan[50]))
     fig, ax = plt.subplots(figsize=(7.2, 2.0))
     _fan(ax, dates, fc.fan, fc.origin, fc.spot)
     hist = gold.loc[fc.origin - pd.Timedelta(days=60):]
